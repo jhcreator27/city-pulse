@@ -478,4 +478,16 @@ reset role;
 select pg_temp.as_user(:'O');
 select (public.use_dinner((select code from dinner_bookings where order_id = (select v from ids where k='oc')))->>'people')::int = 2 as "il ristorante segna il tavolo";
 reset role;
+-- 21. Registrazione con email e password
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('99999999-0000-0000-0000-000000000001', 'nuova@example.com', '{"full_name":"  Sara Lo Presti  ","terms_accepted_at":"2020-01-01T00:00:00Z","marketing":true,"lang":"en"}'),
+  ('99999999-0000-0000-0000-000000000002', 'google.user@example.com', '{"name":"Luca G."}');
+select full_name = 'Sara Lo Presti' and terms_accepted_at > now() - interval '1 minute' and marketing_opt_in and lang = 'en'
+  as "profilo creato alla registrazione (consenso con l'ora del server)" from profiles where id = '99999999-0000-0000-0000-000000000001';
+select full_name = 'Luca G.' and terms_accepted_at is null and not marketing_opt_in and lang = 'it'
+  as "accesso con Google: Termini ancora da accettare" from profiles where id = '99999999-0000-0000-0000-000000000002';
+select pg_temp.as_user('99999999-0000-0000-0000-000000000002');
+select public.accept_terms(false);
+reset role;
+select terms_accepted_at is not null as "Termini accettati al primo accesso" from profiles where id = '99999999-0000-0000-0000-000000000002';
 select 'TUTTI I TEST COMPLETATI' as esito;

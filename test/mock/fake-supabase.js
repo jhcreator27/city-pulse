@@ -82,13 +82,21 @@ class Q {
     return Promise.resolve({ data, error: null }).then(res, rej);
   }
 }
+let AUTHCB = null;
 export function createClient() {
   return {
     from: t => new Q(t),
     rpc: (n, a) => { LOG.push(['rpc', n, a]); return Promise.resolve({ data: RPC[n] ? RPC[n](a) : null, error: null }) },
     auth: {
-      getSession: async () => ({ data: { session: { user: U } } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() { } } } }),
-      signOut: async () => ({}), updateUser: async a => { LOG.push(['updateUser', a]); return { data: {}, error: null } }, verifyOtp: async a => { LOG.push(['verifyOtp', a]); DB.profiles[0].phone_verified = true; DB.profiles[0].phone = a.phone; return { data: {}, error: null } }, signInWithOtp: async (a) => { LOG.push(['otp', a]); return { error: null } }, signInWithOAuth: async a => { LOG.push(['oauth', a]); return {} },
+      getSession: async () => ({ data: { session: localStorage.getItem('mock_out') === '1' ? null : { user: U } } }),
+      onAuthStateChange: cb => { AUTHCB = cb; return { data: { subscription: { unsubscribe() { } } } }; },
+      signOut: async a => { LOG.push(['signOut', a || {}]); if (!a || a.scope !== 'others') localStorage.setItem('mock_out', '1'); return {}; },
+      signUp: async a => { LOG.push(['signUp', a]); if (a.email === 'julian@jhstudios.it') return { data: { user: { identities: [] }, session: null }, error: null }; return { data: { user: { identities: [{}] }, session: null }, error: null }; },
+      signInWithPassword: async a => { LOG.push(['signInWithPassword', a.email]); if (a.password !== 'Giusta2026') return { data: {}, error: { message: 'Invalid login credentials' } }; localStorage.removeItem('mock_out'); setTimeout(() => AUTHCB && AUTHCB('SIGNED_IN'), 0); return { data: { session: { user: U } }, error: null }; },
+      resend: async a => { LOG.push(['resend', a]); return { error: null }; },
+      resetPasswordForEmail: async (m, o) => { LOG.push(['resetPasswordForEmail', m, o]); return { error: null }; },
+      signInWithOtp: async a => { LOG.push(['signInWithOtp', a]); return { error: null }; },
+      signInWithOAuth: async a => { LOG.push(['signInWithOAuth', a]); return { error: null }; }, updateUser: async a => { LOG.push(['updateUser', a]); return { data: {}, error: null } }, verifyOtp: async a => { LOG.push(['verifyOtp', a]); DB.profiles[0].phone_verified = true; DB.profiles[0].phone = a.phone; return { data: {}, error: null } }, signInWithOtp: async (a) => { LOG.push(['otp', a]); return { error: null } }, signInWithOAuth: async a => { LOG.push(['oauth', a]); return {} },
     },
     functions: { invoke: async (n, o) => { LOG.push(['invoke', n, o.body]); try { localStorage.setItem('cp_last_invoke', JSON.stringify([n, o.body])) } catch { } return { data: n === 'create-checkout' ? { url: 'https://checkout.stripe.com/c/test_123' } : { url: 'https://connect.stripe.com/setup/test' }, error: null } } },
     storage: { from: () => ({ upload: async () => ({ error: null }), getPublicUrl: p => ({ data: { publicUrl: 'https://x.supabase.co/storage/' + p } }) }) },

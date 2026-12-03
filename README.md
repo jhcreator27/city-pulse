@@ -4,7 +4,7 @@
 
 Questa cartella contiene tutto il necessario per mettere online City Pulse con:
 
-- **Account**: login con email (link magico), Google e Apple; ruoli *utente*, *organizzatore*, *staff*, *admin*.
+- **Account**: registrazione con nome, email e password, conferma dell'email, password dimenticata, oppure accesso con Google, Apple o link via email; ruoli *utente*, *organizzatore*, *staff*, *admin*.
 - **Database condiviso** (Supabase / Postgres): un evento pubblicato da un organizzatore lo vedono tutti.
 - **Pagamenti veri** con **Stripe Connect**: carta, Apple Pay e Google Pay; City Pulse trattiene la sua quota e il resto arriva in automatico sul conto dell'organizzatore.
 - **Biglietti con QR firmato** (HMAC) controllati dal server, uso singolo, e **scanner con la fotocamera** del telefono per lo staff.
@@ -36,11 +36,12 @@ Gli **eventi gratuiti con prenotazione** e gli **accrediti** (guestlist, stampa,
 web/                       ← il sito (statico): va su Vercel, Netlify o Cloudflare Pages
   index.html               ← pagina dell'app: carica lo stile e i moduli in ordine
   css/app.css              ← tutto lo stile (colori City Pulse, chiaro/scuro, stampa PDF)
-  js/01-base.js …          ← l'app divisa in 17 moduli per area:
+  js/01-base.js …          ← l'app divisa in 18 moduli per area:
      01-base  02-stato  03-grafica  04-illustrazioni  05-luoghi-artisti-dati
      06-componenti  07-viste  08-staff  09-calendario-social  10-luoghi-artisti
      11-intro  12-organizzatori  13-strumenti-organizzatori  14-lingua  15-quotidiano (account, amici, admin, annulla/rinvia)
-     16-pubblico (regalo, rivendita, lista d'attesa, cena, meteo)  17-app (router e azioni)
+     16-pubblico (regalo, rivendita, lista d'attesa, cena, meteo)  17-accesso (registrazione e login)
+     18-app (router e azioni)
   backend.js               ← collegamento a Supabase/Stripe (si attiva con config.js)
   config.example.js        ← da copiare in config.js con le tue chiavi pubbliche
   sw.js, manifest.webmanifest, icons/   ← PWA installabile, offline, push
@@ -83,10 +84,13 @@ Tempo stimato: mezza giornata la prima volta. Prima fai tutto in **modalità tes
    In alternativa copia il contenuto del file `.sql` nel **SQL Editor** e premi *Run*.
 3. **Authentication → URL Configuration**: *Site URL* = il tuo dominio (es. `https://citypulse.it`), e aggiungilo anche tra i *Redirect URLs*.
 4. **Authentication → Providers**:
-   - **Email**: attivo (link magico).
+   - **Email**: attivo (email e password, più il link di accesso).
    - **Google**: crea le credenziali OAuth su Google Cloud Console e incollale.
    - **Apple**: serve un account Apple Developer (a pagamento); segui la guida di Supabase "Login with Apple".
-5. **Authentication → Email templates**: personalizza in italiano le email di accesso.
+5. **Authentication → Sign In / Providers → Email**: attiva *Confirm email* (l'account si attiva solo dopo la conferma) e *Secure email change*. In **Authentication → Policies** (o *Passwords*) imposta lunghezza minima **8** e *Letters and digits*. Sul piano Pro puoi attivare anche il controllo delle password già finite in furti di dati.
+6. **Authentication → URL Configuration**: tra i *Redirect URLs* aggiungi `https://tuodominio.it/?benvenuto=1` e `https://tuodominio.it/?recupero=1` (pagina di benvenuto dopo la conferma e scelta della nuova password).
+7. **Authentication → Email templates**: incolla le email in italiano già pronte in `supabase/templates/` (conferma, recupero password, link di accesso, cambio email), con questi oggetti: *Conferma la tua email · City Pulse*, *Scegli una nuova password · City Pulse*, *Il tuo link di accesso · City Pulse*, *Conferma la nuova email · City Pulse*. Per l'ambiente locale sono già collegate in `supabase/config.toml`.
+8. **Authentication → SMTP Settings**: collega un servizio di invio (es. Resend, lo stesso delle email dei biglietti). Il server email di prova di Supabase manda pochissime email all'ora e non va bene per il pubblico.
 
 ### 2. Stripe (pagamenti)
 1. Crea l'account su stripe.com (attività in Italia) e attiva **Connect** con account **Express**.
@@ -159,7 +163,7 @@ Nessuno può darsi un ruolo da solo, emettere biglietti dal proprio telefono, le
 
 ## Test inclusi
 
-`test/run.sh` crea un database di prova ed esegue 130 verifiche, tra cui: permessi, anti-overbooking, emissione idempotente, QR firmati e non leggibili da altri, ingresso singolo, QR contraffatti, biglietti di altri eventi, recensioni false bloccate, statistiche riservate, ordini scaduti, promozioni, rimborsi, accrediti staff, artisti seguiti e avvisi "nuova data" senza doppioni, prezzi a scaglioni, codici sconto (limiti, scadenza, rilascio), team e inviti, varchi, permessi dei ruoli, messaggi con anti-spam, statistiche aggregate, pubblicazione solo dopo approvazione, annullamento e rinvio con rimborsi e avvisi, rimborso solo del proprio ordine, esportazione e cancellazione dei dati, cellulare obbligatorio sopra i 5.000 posti, ricerca amici, segnalazioni e moderazione riservata agli admin, regali (solo il destinatario accetta, una volta sola, QR vecchio annullato), rivendita al prezzo pagato con precedenza alla lista d'attesa, posti contati giusti anche se il pagamento non va a buon fine, tavoli della cena limitati ai posti disponibili e agli orari compatibili con l'evento. Tutte superate.
+`test/run.sh` crea un database di prova ed esegue 133 verifiche, tra cui: permessi, anti-overbooking, emissione idempotente, QR firmati e non leggibili da altri, ingresso singolo, QR contraffatti, biglietti di altri eventi, recensioni false bloccate, statistiche riservate, ordini scaduti, promozioni, rimborsi, accrediti staff, artisti seguiti e avvisi "nuova data" senza doppioni, prezzi a scaglioni, codici sconto (limiti, scadenza, rilascio), team e inviti, varchi, permessi dei ruoli, messaggi con anti-spam, statistiche aggregate, pubblicazione solo dopo approvazione, annullamento e rinvio con rimborsi e avvisi, rimborso solo del proprio ordine, esportazione e cancellazione dei dati, cellulare obbligatorio sopra i 5.000 posti, ricerca amici, segnalazioni e moderazione riservata agli admin, regali (solo il destinatario accetta, una volta sola, QR vecchio annullato), rivendita al prezzo pagato con precedenza alla lista d'attesa, posti contati giusti anche se il pagamento non va a buon fine, tavoli della cena limitati ai posti disponibili e agli orari compatibili con l'evento, profilo creato alla registrazione con il consenso ai Termini. Tutte superate.
 
 Le pagine SEO si provano con `node --experimental-strip-types test/seo/render.test.ts` (dati strutturati, meta, sitemap). L'interfaccia è stata provata in modalità demo e in modalità server con un finto Supabase (`test/mock/`). **Non** è stata provata contro un progetto Supabase e un account Stripe reali: il primo collaudo in modalità test (passo 7) è il momento per farlo.
 
@@ -193,6 +197,16 @@ Dalla pagina vendite di ogni evento (Area organizzatori → Eventi → Vendite):
 - **Illustrazioni**: ogni evento senza foto mostra un'illustrazione originale del suo luogo (Teatro Massimo, Castello a Mare, Zisa, Ballarò, Porta Felice, la Cala, Palazzo Riso, Loggiato San Bartolomeo, Mondello, piazze), disegnata in SVG nei colori City Pulse, versione giorno o notte in base all'orario. Quando l'organizzatore carica una copertina, la foto prende il posto dell'illustrazione.
 - **Pagine dei luoghi** (`#luoghi`, `#luogo-…`): descrizione, mappa, come arrivare dai Quattro Canti (a piedi o in bus AMAT, con il percorso su Google Maps), prossimi eventi, eventi passati e luoghi vicini. L'elenco dei luoghi è in `VEN` dentro `web/index.html`.
 - **Pagine degli artisti** (`#artisti`, `#artista-…`): nascono dalle line-up degli eventi. Il pulsante **Segui** salva il follow (`artist_follows`); quando un organizzatore pubblica un evento con quell'artista in line-up, un trigger mette in coda l'avviso "Nuova data" e la funzione `send-push` lo invia come notifica. Biografie e generi degli artisti di esempio sono in `ART`.
+
+## Accesso e registrazione
+
+- **Registrati**: nome e cognome, email e password (almeno 8 caratteri, con lettere e numeri; una barra mostra quanto è sicura), accettazione dei Termini e scelta facoltativa della newsletter. Il consenso viene salvato con data e ora del server.
+- **Conferma email**: dopo la registrazione arriva un'email; l'account si attiva solo col clic. Si può chiedere di nuovo l'email (una ogni 60 secondi) o correggere l'indirizzo. Chi conferma arriva su City Pulse già dentro, con il benvenuto e la scelta dei gusti.
+- **Accedi** con email e password, con il pulsante per vedere la password mentre la scrivi. Restano Google, Apple e il link via email (solo per chi ha già un account).
+- **Password dimenticata**: si inserisce l'email e arriva un link valido 1 ora; si sceglie la nuova password e le altre sessioni aperte vengono chiuse. Il messaggio è sempre lo stesso, che l'email esista o no, così nessuno può scoprire chi è iscritto.
+- **Account e privacy**: *Cambia password* (chiede prima quella attuale) o *Imposta una password* per chi è entrato sempre con Google o Apple.
+- Gli errori sono spiegati in italiano: password sbagliata, email non ancora confermata, account già esistente, link scaduto, troppi tentativi.
+- Nella demo si entra con `marco.rossi@example.com` / `Palermo2026`, oppure si crea un account: il pulsante *Demo: apri il link ricevuto* simula il clic nell'email.
 
 ## Uso quotidiano
 

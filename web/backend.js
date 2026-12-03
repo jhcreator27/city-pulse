@@ -152,16 +152,41 @@ CPB.displayName = () => CPB.profile?.full_name || CPB.user?.email?.split('@')[0]
 CPB.headerUser = () => CPB.user
   ? `<a class="av" href="#profilo" aria-label="Profilo"><span class="fav-i" style="background:#E00000;width:40px;height:40px;margin:0;font-size:14px">${esc(CPB.displayName().split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase())}</span></a>`
   : `<button class="btn sm" data-act="login">${T('Accedi', 'Log in')}</button>`;
-function loginSheet(next) {
-  try { sessionStorage.setItem('cp_after_login', next || location.hash.slice(1)); } catch { }
-  A.sheet(`<div class="grab"></div><h2>${T('Accedi a City Pulse', 'Log in to City Pulse')}</h2>
-  <p class="mut sm" style="margin:4px 0 14px">${T('Serve per comprare biglietti, salvare eventi e scrivere recensioni.', 'Needed to buy tickets, save events and write reviews.')}</p>
-  <div class="lst"><button class="pay" data-act="oauth" data-p="google"><span class="ic" style="background:#fff;border:1px solid var(--line);font-weight:800">G</span><span class="sp"><b>${T('Continua con Google', 'Continue with Google')}</b></span></button>
-  <button class="pay" data-act="oauth" data-p="apple"><span class="ic" style="background:#171717;color:#fff"><span class="ms" aria-hidden="true">phone_iphone</span></span><span class="sp"><b>${T('Continua con Apple', 'Continue with Apple')}</b></span></button></div>
-  <form id="cp-login" style="margin-top:16px"><label class="lb" for="lg-mail">${T('Oppure con la tua email', 'Or with your email')}</label><div class="input"><span class="ms" aria-hidden="true">mail</span><input id="lg-mail" type="email" autocomplete="email" required placeholder="nome@email.it"></div>
-  <button class="btn w" style="margin-top:12px" type="submit">${T('Inviami il link di accesso', 'Send me a login link')}</button></form>
-  <p class="xs mut" style="margin-top:12px">${T('Continuando accetti i Termini e l’Informativa privacy di City Pulse.', 'By continuing you accept the City Pulse Terms and Privacy policy.')}</p>`);
-}
+// indirizzi a cui tornano i link delle email (conferma, recupero password, accesso con link)
+const BACK = q => (CFG.siteUrl || location.origin + location.pathname) + q;
+const authDo = async p => { const { data, error } = await p; if (error) throw A.authFail ? A.authFail(error.message) : new Error(error.message); return data; };
+const realAUTH = {
+  current: () => CPB.user ? { name: CPB.displayName(), mail: CPB.user.email } : null,
+  hasPassword: () => (CPB.user?.app_metadata?.providers || [CPB.user?.app_metadata?.provider]).includes('email') && !CPB.user?.user_metadata?.no_password,
+  async signIn(mail, pw) { await authDo(sb.auth.signInWithPassword({ email: mail, password: pw })); await refreshAll(); },
+  async signUp(name, mail, pw, mkt) {
+    const d = await authDo(sb.auth.signUp({ email: mail, password: pw, options: {
+      emailRedirectTo: BACK('?benvenuto=1'),
+      data: { full_name: name, terms_accepted_at: new Date().toISOString(), marketing: !!mkt, lang: A.LANG } } }));
+    // con la conferma email attiva, un indirizzo già registrato torna senza identità
+    if (d.user && Array.isArray(d.user.identities) && d.user.identities.length === 0) throw A.authFail('User already registered');
+    return { confirm: !d.session };
+  },
+  async resend(mail) { await authDo(sb.auth.resend({ type: 'signup', email: mail, options: { emailRedirectTo: BACK('?benvenuto=1') } })); },
+  async forgot(mail) {
+    const { error } = await sb.auth.resetPasswordForEmail(mail, { redirectTo: BACK('?recupero=1') });
+    // per non rivelare quali email sono registrate, mostriamo sempre lo stesso messaggio, tranne i limiti di invio
+    if (error && /seconds|rate/i.test(error.message)) throw A.authFail(error.message);
+  },
+  async magic(mail) { await authDo(sb.auth.signInWithOtp({ email: mail, options: { emailRedirectTo: BACK(''), shouldCreateUser: false } })); },
+  async oauth(p) { await authDo(sb.auth.signInWithOAuth({ provider: p, options: { redirectTo: BACK('') } })); },
+  async setNewPassword(pw) { await authDo(sb.auth.updateUser({ password: pw })); await sb.auth.signOut({ scope: 'others' }).catch(() => { }); },
+  async changePassword(cur, pw) {
+    if (realAUTH.hasPassword()) {
+      const { error } = await sb.auth.signInWithPassword({ email: CPB.user.email, password: cur });
+      if (error) throw new Error(T('La password attuale non è corretta.', 'Your current password is wrong.'));
+    }
+    await authDo(sb.auth.updateUser({ password: pw }));
+    await sb.auth.signOut({ scope: 'others' }).catch(() => { });
+  },
+  async signOut() { await sb.auth.signOut(); },
+};
+function loginSheet(next, tab) { A.authSheet(next, tab || 'in'); }
 CPB.requireLogin = next => { if (CPB.user) return true; loginSheet(next); return false; };
 
 // ---------- vendite / statistiche organizzatori ----------
@@ -396,7 +421,7 @@ CPB.intercept = (act, el) => {
   const S = A.S;
   switch (act) {
     case 'login': loginSheet(); return true;
-    case 'oauth': sb.auth.signInWithOAuth({ provider: el.dataset.p, options: { redirectTo: CFG.siteUrl || location.origin + location.pathname } }); return true;
+    case 'oauth': realAUTH.oauth(el.dataset.p).catch(e => A.toast(e.message, 'error')); return true;
     case 'logout': sb.auth.signOut().then(() => { location.hash = 'esplora'; location.reload(); }); return true;
     case 'fav': case 'going': {
       if (!CPB.requireLogin()) return true;
@@ -467,14 +492,6 @@ CPB.intercept = (act, el) => {
 
 CPB.onSubmit = f => {
   const S = A.S;
-  if (f.id === 'cp-login') {
-    const email = f.querySelector('#lg-mail').value.trim();
-    sb.auth.signInWithOtp({ email, options: { emailRedirectTo: CFG.siteUrl || location.origin + location.pathname } }).then(({ error }) => {
-      if (error) A.toast(error.message, 'error');
-      else { A.closeSheet(); A.toast(T('Controlla la tua email: ti abbiamo inviato il link', 'Check your email: we sent you the link'), 'mark_email_read'); }
-    });
-    return true;
-  }
   if (f.id === 'cp-orgsignup') {
     const name = f.querySelector('#og-name').value.trim();
     sb.from('organizers').insert({ name, owner_id: CPB.user.id, slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '-' + Math.random().toString(36).slice(2, 5) }).then(async ({ error }) => {
@@ -812,19 +829,32 @@ export async function start(app) {
   Object.assign(A.ORG_API, real);
   const adm = realDQ.admin; Object.assign(A.DQ, realDQ); A.DQ.admin = adm;
   Object.assign(A.PUB, realPUB);
+  Object.assign(A.AUTH, realAUTH);
+  // arrivo da un link email: ?benvenuto=1 (conferma account) o ?recupero=1 (nuova password)
+  const qp = new URLSearchParams(location.search);
+  const welcome = qp.has('benvenuto'), recovery = qp.has('recupero');
+  const errDesc = qp.get('error_description') || new URLSearchParams(location.hash.replace(/^#/, '')).get('error_description');
   sb = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true } });
   A.S.feed = [];
+  let recoveryShown = false;
+  const showRecovery = () => { if (recoveryShown) return; recoveryShown = true; setTimeout(() => A.newPwSheet(), 300); };
   sb.auth.onAuthStateChange(async (event) => {
+    if (event === 'PASSWORD_RECOVERY') { showRecovery(); return; }
     if (event === 'SIGNED_IN' || event === 'SIGNED_OUT') {
       await refreshAll();
       if (event === 'SIGNED_IN') {
+        if (recovery) { showRecovery(); return; }
         let next = null; try { next = sessionStorage.getItem('cp_after_login'); sessionStorage.removeItem('cp_after_login'); } catch { }
         A.closeSheet();
-        if (next) location.hash = next;
+        if (welcome) { A.toast(T('Email confermata: benvenuto in City Pulse!', 'Email confirmed: welcome to City Pulse!'), 'celebration'); location.hash = 'gusti'; }
+        else if (next) location.hash = next;
       }
     }
   });
   await refreshAll();
+  if (recovery && CPB.user) showRecovery();
+  if (errDesc) setTimeout(() => A.toast(A.authErr(errDesc).msg, 'error'), 400);
+  if (welcome || recovery || errDesc) history.replaceState(null, '', location.pathname + (location.hash.includes('error') ? '' : location.hash));
   // stile del video dello scanner
   const st = document.createElement('style');
   st.textContent = '.camwrap{position:absolute;inset:0;opacity:0;transition:opacity .3s}.camwrap.on{opacity:1}.camwrap video{width:100%;height:100%;object-fit:cover}#stf-ev{background:transparent;border:0;font-weight:700;width:100%;font-size:15px}#stf-ev option{color:#171717}';

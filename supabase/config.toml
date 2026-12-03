@@ -24,3 +24,42 @@ verify_jwt = true
 
 [functions.gift-email]
 verify_jwt = true
+
+# ---------- Accesso e registrazione ----------
+# In produzione imposta gli stessi valori su Supabase → Authentication (vedi README, passo 3).
+[auth]
+site_url = "https://citypulse.it"
+additional_redirect_urls = ["https://citypulse.it", "http://localhost:8766"]
+minimum_password_length = 8
+password_requirements = "letters_digits"
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true      # account attivo solo dopo aver confermato l'email
+double_confirm_changes = true    # cambio email: conferma su entrambi gli indirizzi
+secure_password_change = true
+max_frequency = "60s"            # una email ogni 60 secondi per indirizzo
+otp_expiry = 3600
+
+[auth.email.template.confirmation]
+subject = "Conferma la tua email · City Pulse"
+content_path = "./supabase/templates/conferma.html"
+
+[auth.email.template.recovery]
+subject = "Scegli una nuova password · City Pulse"
+content_path = "./supabase/templates/recupero.html"
+
+[auth.email.template.magic_link]
+subject = "Il tuo link di accesso · City Pulse"
+content_path = "./supabase/templates/accesso.html"
+
+[auth.email.template.email_change]
+subject = "Conferma la nuova email · City Pulse"
+content_path = "./supabase/templates/cambio-email.html"
+
+[auth.rate_limit]
+email_sent = 30
+sign_in_sign_ups = 30
+token_verifications = 30
