@@ -490,4 +490,33 @@ select pg_temp.as_user('99999999-0000-0000-0000-000000000002');
 select public.accept_terms(false);
 reset role;
 select terms_accepted_at is not null as "Termini accettati al primo accesso" from profiles where id = '99999999-0000-0000-0000-000000000002';
+-- 22. Foto dei quartieri
+select pg_temp.as_user(:'X');
+insert into zone_photos (zone_slug, user_id, path, url, caption)
+values ('kalsa', auth.uid(), 'kalsa/' || auth.uid() || '/a.jpg', 'https://x/a.jpg', 'Tramonto alla Kalsa');
+do $$ begin
+  insert into zone_photos (zone_slug, user_id, path, url) values ('kalsa', auth.uid(), 'kalsa/22222222-2222-2222-2222-222222222222/b.jpg', 'https://x/b.jpg');
+  raise exception 'FALLITO: foto nella cartella di un altro';
+exception when others then if sqlerrm like '%row-level security%' then raise notice 'OK foto solo nella propria cartella'; else raise; end if; end $$;
+do $$ begin update zone_photos set hidden = true where path like 'kalsa/%/a.jpg'; raise exception 'FALLITO: nascosta da sola';
+exception when others then if sqlerrm like '%Non autorizzato%' or sqlerrm like '%row-level security%' then raise notice 'OK solo l''admin nasconde le foto'; else raise; end if; end $$;
+reset role;
+select pg_temp.as_user(:'O');
+insert into zone_photo_likes (photo_id, user_id) select id, auth.uid() from zone_photos limit 1;
+select likes = 1 and liked and not mine and author is not null as "galleria pubblica con mi piace" from public_zone_photos where zone_slug = 'kalsa';
+select photos = 1 and cover = 'https://x/a.jpg' as "copertina del quartiere" from public.zone_photo_counts() where zone_slug = 'kalsa';
+do $$ begin delete from zone_photos; if exists (select 1 from zone_photos) then raise notice 'OK non si cancellano le foto degli altri'; else raise exception 'FALLITO: cancellata foto altrui'; end if; end $$;
+insert into reports (reporter, target_type, target_id, reason) select auth.uid(), 'photo', id, 'offensivo' from zone_photos limit 1;
+reset role;
+select pg_temp.as_user('44444444-4444-4444-4444-444444444444');
+select public.admin_moderate((select id from reports where target_type = 'photo'), 'hide', 'Foto non adatta');
+reset role;
+select hidden as "foto segnalata nascosta dall'admin" from zone_photos limit 1;
+select count(*) = 0 as "foto nascosta non più pubblica" from public_zone_photos;
+select pg_temp.as_user(:'X');
+do $$ begin for i in 1..19 loop insert into zone_photos (zone_slug, user_id, path, url) values ('zisa', auth.uid(), 'zisa/' || auth.uid() || '/' || i || '.jpg', 'https://x/' || i); end loop;
+  insert into zone_photos (zone_slug, user_id, path, url) values ('zisa', auth.uid(), 'zisa/' || auth.uid() || '/x.jpg', 'https://x/x');
+  raise exception 'FALLITO: oltre 20 foto al giorno';
+exception when others then if sqlerrm like 'Hai già caricato 20 foto%' then raise notice 'OK massimo 20 foto al giorno'; else raise; end if; end $$;
+reset role;
 select 'TUTTI I TEST COMPLETATI' as esito;

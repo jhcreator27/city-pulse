@@ -10,6 +10,9 @@ Deno.serve(async (req) => {
   if (!user) return fail("Accedi per continuare", 401);
   const body = await req.json().catch(() => ({}));
   if (body.confirm !== "CANCELLA" && body.confirm !== "DELETE") return fail("Conferma mancante");
+  // foto dei quartieri: via anche i file, non solo le righe
+  const { data: ph } = await admin.from("zone_photos").select("path").eq("user_id", user.id);
+  if (ph?.length) await admin.storage.from("zone-photos").remove(ph.map((p) => p.path)).catch(() => { });
   const { error } = await admin.rpc("anonymize_user", { p_user: user.id });
   if (error) return fail(error.message, 409);
   // email e accesso: l'utente non può più entrare, l'email torna libera per una nuova registrazione

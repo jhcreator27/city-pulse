@@ -26,6 +26,7 @@ const DB = {
   favorites: [{ event_id: 'e2' }], going: [{ event_id: 'e1' }],
   profiles: [{ id: 'u1', full_name: 'Julian Haramis', role: 'admin', lang: 'it', prefs: {}, phone: null, phone_verified: false, discoverable: true }],
   refunds: [],
+  public_zone_photos: [{ id: 'zp1', zone_slug: 'kalsa', url: 'https://x.supabase.co/storage/zone-photos/kalsa/u2/a.jpg', caption: 'Piazza Magione', author: 'Giulia Rossi', likes: 4, liked: false, mine: false, created_at: iso(-1, 20) }],
   resale_offers: [{ id: 'l1', event_id: 'e7', ticket_type_id: 't9', ticket_type: 'Platea', price_cents: 3000, reserved_for_waitlist: false, reserved_for_me: false, offered_until: null }],
   reports: [{ id: 'rp1', target_type: 'review', target_id: 'r1', reason: 'spam', details: 'pubblicità', label: 'Recensione di Rosalia T.', status: 'open', created_at: iso(-1, 9) }],
   organizer_members: [{ role: 'owner', organizers: { id: 'org1', name: 'JH STUDIOS Live', verified: true, stripe_ready: false } }],
@@ -50,6 +51,8 @@ const RPC = {
   check_discount: a => ({ valid: a.p_code.toUpperCase() === 'CITYPULSE10', code: 'CITYPULSE10', kind: 'percent', value: 10 }),
   message_attendees: () => 360,
   my_waitlist: () => [],
+  my_zone_photos: () => [],
+  zone_photo_counts: () => [{ zone_slug: 'kalsa', photos: 1, cover: 'https://x.supabase.co/storage/zone-photos/kalsa/u2/a.jpg' }],
   join_waitlist: () => ({ position: 4 }), leave_waitlist: () => null,
   list_for_resale: () => ({ id: 'l2', price_cents: 1800 }), cancel_resale: () => null,
   gift_ticket: () => ({ id: 'g1', token: 'tok123', has_account: true }), cancel_gift: () => null, accept_gift: () => 'k9',
@@ -99,7 +102,7 @@ export function createClient() {
       signInWithOAuth: async a => { LOG.push(['signInWithOAuth', a]); return { error: null }; }, updateUser: async a => { LOG.push(['updateUser', a]); return { data: {}, error: null } }, verifyOtp: async a => { LOG.push(['verifyOtp', a]); DB.profiles[0].phone_verified = true; DB.profiles[0].phone = a.phone; return { data: {}, error: null } }, signInWithOtp: async (a) => { LOG.push(['otp', a]); return { error: null } }, signInWithOAuth: async a => { LOG.push(['oauth', a]); return {} },
     },
     functions: { invoke: async (n, o) => { LOG.push(['invoke', n, o.body]); try { localStorage.setItem('cp_last_invoke', JSON.stringify([n, o.body])) } catch { } return { data: n === 'create-checkout' ? { url: 'https://checkout.stripe.com/c/test_123' } : { url: 'https://connect.stripe.com/setup/test' }, error: null } } },
-    storage: { from: () => ({ upload: async () => ({ error: null }), getPublicUrl: p => ({ data: { publicUrl: 'https://x.supabase.co/storage/' + p } }) }) },
+    storage: { from: () => ({ upload: async (p) => { LOG.push(['upload', p]); return { error: null }; }, remove: async (p) => { LOG.push(['remove', p]); return { error: null }; }, getPublicUrl: p => ({ data: { publicUrl: 'https://x.supabase.co/storage/' + p } }) }) },
     channel: () => { const c = { on: () => c, subscribe: () => c }; return c; },
   };
 }

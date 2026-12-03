@@ -36,12 +36,13 @@ Gli **eventi gratuiti con prenotazione** e gli **accrediti** (guestlist, stampa,
 web/                       ← il sito (statico): va su Vercel, Netlify o Cloudflare Pages
   index.html               ← pagina dell'app: carica lo stile e i moduli in ordine
   css/app.css              ← tutto lo stile (colori City Pulse, chiaro/scuro, stampa PDF)
-  js/01-base.js …          ← l'app divisa in 20 moduli per area:
+  js/01-base.js …          ← l'app divisa in 21 moduli per area:
      01-base  02-stato  03-grafica  04-illustrazioni  05-luoghi-artisti-dati
      06-componenti  07-viste  08-staff  09-calendario-social  10-luoghi-artisti
      11-intro  12-organizzatori  13-strumenti-organizzatori  14-lingua  15-quotidiano (account, amici, admin, annulla/rinvia)
      16-pubblico (regalo, rivendita, lista d'attesa, cena, meteo)  17-accesso (registrazione e login)
-     18-gioco (punti, livelli, medaglie)  18-esplora (pagina Esplora)  19-app (router e azioni)
+     18-gioco (punti, livelli, medaglie)  18-esplora (pagina Esplora)
+     18-quartieri (pagine dei quartieri e foto della gente)  19-app (router e azioni)
   backend.js               ← collegamento a Supabase/Stripe (si attiva con config.js)
   config.example.js        ← da copiare in config.js con le tue chiavi pubbliche
   sw.js, manifest.webmanifest, icons/   ← PWA installabile, offline, push
@@ -163,7 +164,7 @@ Nessuno può darsi un ruolo da solo, emettere biglietti dal proprio telefono, le
 
 ## Test inclusi
 
-`test/run.sh` crea un database di prova ed esegue 133 verifiche, tra cui: permessi, anti-overbooking, emissione idempotente, QR firmati e non leggibili da altri, ingresso singolo, QR contraffatti, biglietti di altri eventi, recensioni false bloccate, statistiche riservate, ordini scaduti, promozioni, rimborsi, accrediti staff, artisti seguiti e avvisi "nuova data" senza doppioni, prezzi a scaglioni, codici sconto (limiti, scadenza, rilascio), team e inviti, varchi, permessi dei ruoli, messaggi con anti-spam, statistiche aggregate, pubblicazione solo dopo approvazione, annullamento e rinvio con rimborsi e avvisi, rimborso solo del proprio ordine, esportazione e cancellazione dei dati, cellulare obbligatorio sopra i 5.000 posti, ricerca amici, segnalazioni e moderazione riservata agli admin, regali (solo il destinatario accetta, una volta sola, QR vecchio annullato), rivendita al prezzo pagato con precedenza alla lista d'attesa, posti contati giusti anche se il pagamento non va a buon fine, tavoli della cena limitati ai posti disponibili e agli orari compatibili con l'evento, profilo creato alla registrazione con il consenso ai Termini. Tutte superate.
+`test/run.sh` crea un database di prova ed esegue 141 verifiche, tra cui: permessi, anti-overbooking, emissione idempotente, QR firmati e non leggibili da altri, ingresso singolo, QR contraffatti, biglietti di altri eventi, recensioni false bloccate, statistiche riservate, ordini scaduti, promozioni, rimborsi, accrediti staff, artisti seguiti e avvisi "nuova data" senza doppioni, prezzi a scaglioni, codici sconto (limiti, scadenza, rilascio), team e inviti, varchi, permessi dei ruoli, messaggi con anti-spam, statistiche aggregate, pubblicazione solo dopo approvazione, annullamento e rinvio con rimborsi e avvisi, rimborso solo del proprio ordine, esportazione e cancellazione dei dati, cellulare obbligatorio sopra i 5.000 posti, ricerca amici, segnalazioni e moderazione riservata agli admin, regali (solo il destinatario accetta, una volta sola, QR vecchio annullato), rivendita al prezzo pagato con precedenza alla lista d'attesa, posti contati giusti anche se il pagamento non va a buon fine, tavoli della cena limitati ai posti disponibili e agli orari compatibili con l'evento, profilo creato alla registrazione con il consenso ai Termini, foto dei quartieri (solo nella propria cartella, solo l'admin le nasconde, massimo 20 al giorno). Tutte superate.
 
 Le pagine SEO si provano con `node --experimental-strip-types test/seo/render.test.ts` (dati strutturati, meta, sitemap). L'interfaccia è stata provata in modalità demo e in modalità server con un finto Supabase (`test/mock/`). **Non** è stata provata contro un progetto Supabase e un account Stripe reali: il primo collaudo in modalità test (passo 7) è il momento per farlo.
 
@@ -217,6 +218,15 @@ Dalla pagina vendite di ogni evento (Area organizzatori → Eventi → Vendite):
 - **Il tuo livello**: un promemoria del gioco con il prossimo traguardo.
 - **Stasera in città** come una linea del tempo per orario, **I tuoi amici ci vanno**, **In evidenza questa settimana**, **Ultimi posti** con la barra dei posti rimasti, **Quartieri** da toccare per vedere cosa c'è in zona.
 - Con una ricerca, un umore o un filtro attivo la pagina mostra un elenco unico dei risultati, con *Azzera*.
+
+## Quartieri e foto della gente
+
+- Ogni quartiere ha la sua pagina (`#quartiere-kalsa`, `#quartiere-vucciria`…): breve descrizione, **le foto della gente**, gli eventi e i luoghi della zona, gli altri quartieri. L'elenco completo è in `#quartieri`; in Esplora i riquadri dei quartieri portano qui.
+- **Aggiungi le tue foto**: fino a 6 alla volta, dalla galleria o scattate al momento, con didascalia facoltativa. Prima di caricarle l'app le ridimensiona e le ricomprime, così pesano poco e perdono i dati nascosti come la posizione GPS. Chi carica conferma che le foto sono sue e che non mostrano persone riconoscibili senza permesso.
+- Galleria ordinabile per **Più recenti** o **Più amate**, foto a schermo intero, **mi piace**, **Elimina** per le proprie, **Segnala** per quelle degli altri. La foto più amata diventa la copertina del quartiere.
+- Moderazione: le foto segnalate arrivano nel pannello admin, che può nasconderle. Massimo 20 foto al giorno per persona. Se un account viene cancellato spariscono anche le sue foto.
+- Nel gioco ogni foto vale 20 punti e con 3 foto si vince la medaglia *Fotografo di quartiere*.
+- Le foto si salvano in Supabase Storage, nel contenitore pubblico `zone-photos` creato dalla migrazione. Le immagini senza foto vera nella demo sono illustrazioni di esempio.
 
 ## Il profilo come un gioco
 

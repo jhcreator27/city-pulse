@@ -547,3 +547,30 @@ button.link.w{width:100%;display:flex;justify-content:center;align-items:center;
 .z3{background:linear-gradient(135deg,#7a1f4a,#3d0f25)}.z4{background:linear-gradient(135deg,#1e3a5f,#0f1f33)}.z5{background:linear-gradient(135deg,#166534,#0b3b1f)}
 @media (min-width:700px){.spot{flex-basis:46%}.moods{grid-template-columns:repeat(6,1fr)}.xtitle{font-size:44px}}
 @media (prefers-reduced-motion:reduce){.xhero .beat path{animation:none;stroke-dashoffset:0}.spimg svg{transition:none}}
+/* ---- quartieri e foto della gente ---- */
+.zgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ztile{position:relative;display:block;height:150px;background:#141010;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;box-shadow:var(--sh);isolation:isolate}
+.zones .ztile{flex:0 0 160px;height:120px;scroll-snap-align:start}
+.zimg,.zimg>*{position:absolute;inset:0;width:100%;height:100%}.zimg img,.zimg svg{object-fit:cover}
+.zov{position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(10,6,6,.85))}
+.zt{position:absolute;left:12px;right:12px;bottom:10px}.zt b{display:block;font-size:16px;line-height:1.15}.zt small{font-size:12px;font-weight:700;opacity:.92}
+.zhero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.zadd{margin-top:2px}
+.zgal{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:12px}
+.zph{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:var(--line)}
+.zph.big{grid-column:span 2;grid-row:span 2}
+.zph img,.zph svg{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.zph:hover img,.zph:hover svg{transform:scale(1.05)}
+.zph:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.zlk{position:absolute;right:6px;bottom:6px;display:inline-flex;align-items:center;gap:2px;background:rgba(0,0,0,.6);color:#fff;border-radius:999px;padding:2px 7px 2px 5px;font-size:11.5px;font-weight:800}
+.zlk .ms{font-size:14px;color:#ff5a5a}
+.zpick{display:flex;flex-direction:column;align-items:center;gap:4px;padding:20px;border:2px dashed var(--line);border-radius:16px;cursor:pointer;text-align:center}
+.zpick>.ms{font-size:36px;color:var(--redtx)}.zpick small{color:var(--mut)}
+.zpick:focus-within{border-color:var(--red)}
+.zprev{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.zprev:empty{display:none}
+.zpv{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden}.zpv img{width:100%;height:100%;object-fit:cover}
+.zpv button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;display:grid;place-items:center;cursor:pointer}
+.zpv button .ms{font-size:16px}
+.zfull{border-radius:16px;overflow:hidden;background:#000;max-height:62vh;display:flex;align-items:center;justify-content:center}
+.zfull img,.zfull svg{max-width:100%;max-height:62vh;width:100%;object-fit:contain;display:block}

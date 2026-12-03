@@ -105,6 +105,8 @@ async function loadMine() {
     resale: t.resale && t.resale.status !== 'sold' ? { id: t.resale.id, price: t.resale.price_cents / 100, status: t.resale.status } : null,
     dinner: t.dinner ? { n: t.dinner.restaurant, title: t.dinner.title, addr: t.dinner.address, slot: t.dinner.slot, people: t.dinner.people, code: t.dinner.code } : null,
   }));
+  const { data: myzp } = await sb.rpc('my_zone_photos');
+  zp.mine = (myzp || []).length;
   const { data: wl } = await sb.rpc('my_waitlist');
   pub.wait = Object.fromEntries((wl || []).map(w => [w.event_id, { qty: w.qty, pos: w.queue_pos, status: w.status, until: w.offered_until }]));
   S.fav = new Set((fav || []).map(f => byUuid(f.event_id)?.id).filter(Boolean));
@@ -744,6 +746,51 @@ const realPUB = {
   dinners: e => (e && e.uuid && !e.past ? pub.dn[e.uuid] || [] : []),
 };
 
+// ---------- foto dei quartieri ----------
+const zp = { list: {}, counts: null, mine: 0 };
+async function loadZone(z) {
+  const { data } = await sb.from('public_zone_photos').select('*').eq('zone_slug', z).order('created_at', { ascending: false }).limit(200);
+  zp.list[z] = (data || []).map(p => ({ id: p.id, zone: p.zone_slug, url: p.url, caption: p.caption, author: p.author || '—', likes: p.likes, liked: p.liked, mine: p.mine, at: Date.parse(p.created_at) }));
+}
+async function loadZoneCounts() { const { data } = await sb.rpc('zone_photo_counts'); zp.counts = Object.fromEntries((data || []).map(r => [r.zone_slug, r])); }
+const realZP = {
+  list: z => zp.list[z] || [],
+  counts: () => Object.fromEntries(Object.entries(zp.counts || {}).map(([k, v]) => [k, v.photos])),
+  cover: z => zp.counts?.[z]?.cover || null,
+  load(z) {
+    if (!zp.counts) { zp.counts = {}; once('zpc', loadZoneCounts); }
+    if (z && !zp.list[z]) { zp.list[z] = []; once('zp:' + z, () => loadZone(z)); }
+  },
+  async upload(z, files, caption) {
+    if (!CPB.requireLogin('quartiere-' + z)) throw new Error(T('Accedi per caricare foto', 'Sign in to upload photos'));
+    let n = 0;
+    for (const f of files) {
+      const img = await A.shrink(f, 1600, .82);
+      const path = `${z}/${CPB.user.id}/${crypto.randomUUID()}.jpg`;
+      const { error: e1 } = await sb.storage.from('zone-photos').upload(path, img.blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
+      if (e1) throw new Error(e1.message);
+      const url = sb.storage.from('zone-photos').getPublicUrl(path).data.publicUrl;
+      const { error: e2 } = await sb.from('zone_photos').insert({ zone_slug: z, user_id: CPB.user.id, path, url, caption: caption || null, width: img.w, height: img.h });
+      if (e2) { await sb.storage.from('zone-photos').remove([path]); throw new Error(e2.message); }
+      n++;
+    }
+    zp.mine += n; await loadZone(z); await loadZoneCounts(); return n;
+  },
+  async like(p, on) {
+    const { error } = on ? await sb.from('zone_photo_likes').insert({ photo_id: p.id, user_id: CPB.user.id }) : await sb.from('zone_photo_likes').delete().eq('photo_id', p.id).eq('user_id', CPB.user.id);
+    if (error) throw new Error(error.message);
+    p.liked = on; p.likes += on ? 1 : -1;
+  },
+  async remove(p) {
+    const { data } = await sb.from('zone_photos').select('path').eq('id', p.id).single();
+    const { error } = await sb.from('zone_photos').delete().eq('id', p.id);
+    if (error) throw new Error(error.message);
+    if (data?.path) await sb.storage.from('zone-photos').remove([data.path]);
+    zp.mine = Math.max(0, zp.mine - 1); await loadZone(p.zone); await loadZoneCounts();
+  },
+  mineCount: () => zp.mine,
+};
+
 // ---------- uso quotidiano: account, cellulare, amici, annulla/rinvia, segnalazioni, admin ----------
 const dq = { people: null, search: {}, admin: null };
 async function loadPeople() {
@@ -770,7 +817,7 @@ const realDQ = {
     Object.assign(CPB.profile, { full_name: d.name, discoverable: d.disc });
     if (d.mail && d.mail.toLowerCase() !== (CPB.user.email || '').toLowerCase()) { must(await sb.auth.updateUser({ email: d.mail })); return { mailPending: true }; }
   },
-  async exportData() { const { data, error } = await sb.rpc('export_my_data'); if (error) throw new Error(error.message); return data; },
+  async exportData() { const { data, error } = await sb.rpc('export_my_data'); if (error) throw new Error(error.message); const { data: ph } = await sb.rpc('my_zone_photos'); return { ...data, foto_quartieri: ph || [] }; },
   async deleteAccount() {
     const { data, error } = await sb.functions.invoke('delete-account', { body: { confirm: 'CANCELLA' } });
     if (error || !data?.deleted) { let m = error?.message || T('Cancellazione non riuscita', 'Deletion failed'); try { m = (await error.context.json()).error || m; } catch { } throw new Error(m); }
@@ -830,6 +877,7 @@ export async function start(app) {
   const adm = realDQ.admin; Object.assign(A.DQ, realDQ); A.DQ.admin = adm;
   Object.assign(A.PUB, realPUB);
   Object.assign(A.AUTH, realAUTH);
+  Object.assign(A.ZP, realZP);
   // arrivo da un link email: ?benvenuto=1 (conferma account) o ?recupero=1 (nuova password)
   const qp = new URLSearchParams(location.search);
   const welcome = qp.has('benvenuto'), recovery = qp.has('recupero');

@@ -49,7 +49,7 @@ const DQ={
   orgs:()=>S.orgApps,
   setOrg(id,st,note){const o=S.orgApps.find(x=>x.id===id);o.status=st;o.note=note||'';save2();return Promise.resolve()},
   reports:()=>S.reports,
-  moderate(id,act,note){const r=S.reports.find(x=>x.id===id);r.status=act==='dismiss'?'dismissed':'resolved';r.res=note||act;if(act==='hide'){if(r.type==='review')S.hidden.add(r.target);if(r.type==='event')S.hidden.add('ev:'+r.target)}save2();return Promise.resolve()},
+  moderate(id,act,note){const r=S.reports.find(x=>x.id===id);r.status=act==='dismiss'?'dismissed':'resolved';r.res=note||act;if(act==='hide'){if(r.type==='review')S.hidden.add(r.target);if(r.type==='event')S.hidden.add('ev:'+r.target);if(r.type==='photo')S.hidden.add('ph:'+r.target)}save2();return Promise.resolve()},
   reviews:()=>Object.entries(S.reviews).flatMap(([id,R])=>R.map((r,i)=>({key:id+':'+i,ev:E(id)?.t||id,n:r.n,stars:r.stars,txt:r.txt,hidden:S.hidden.has(id+':'+i)}))),
   setReview(key,h){h?S.hidden.add(key):S.hidden.delete(key);save2();return Promise.resolve()},
   isAdmin:()=>true
