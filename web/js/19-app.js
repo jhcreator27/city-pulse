@@ -15,7 +15,7 @@ function render(keep){applyPrices();
  window.CPB?.onRoute?.(h);const y=window.scrollY;app.innerHTML=html;window.scrollTo(0,keep?y:0);drawCharts();
  if(!keep&&!$('#intro')){const hd=$('#app h1');if(hd){hd.tabIndex=-1;try{hd.focus({preventScroll:true})}catch(x){}}}
  {const md=document.querySelector('meta[name=description]');const ev=h.startsWith('evento-')&&E(h.slice(7));if(md)md.content=ev?`${ev.t} · ${ev.day} ${ev.time} · ${ev.venue}, Palermo`:'City Pulse: concerti, spettacoli, feste, sagre, cultura e movida a Palermo. Una produzione JH STUDIOS.';if(ev){document.title=`${ev.t} · ${ev.venue} | City Pulse`}}
- if(!h.startsWith('evento-'))document.title='City Pulse – '+(({esplora:'Esplora',mappa:'Mappa',biglietti:'Biglietti',preferiti:'Preferiti',profilo:'Profilo',staff:'Check-in',accrediti:'Accrediti',cronologia:'Cronologia',calendario:'Calendario',account:'Account e privacy',amici:'Amici',admin:'Admin'})[h]||'Eventi Palermo');
+ if(!h.startsWith('evento-'))document.title='City Pulse – '+(({esplora:'Esplora',mappa:'Mappa',biglietti:'Biglietti',preferiti:'Preferiti',profilo:'Profilo',staff:'Check-in',accrediti:'Accrediti',cronologia:'Cronologia',calendario:'Calendario',account:'Account e privacy',traguardi:'Traguardi',amici:'Amici',admin:'Admin'})[h]||'Eventi Palermo');
 }
 const rr=()=>render(true);
 const HIST=[location.hash.slice(1)||'esplora'];
@@ -184,7 +184,7 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target;
 });
 setInterval(()=>{if(location.hash!=='#checkout'||!S.cart)return;S.timer--;if(S.timer<=0){S.timer=600;toast('Tempo scaduto: abbiamo rinnovato la tua prenotazione per altri 10 minuti','timer')}const el=$('#timer');if(el)el.textContent=String(Math.floor(S.timer/60)).padStart(2,'0')+':'+String(S.timer%60).padStart(2,'0')},1000);
 const th=store.get('theme',null);if(th)document.documentElement.dataset.theme=th;document.documentElement.lang=LANG;
-window.CP_APP={ORG_API,DQ,PUB,AUTH,authSheet,newPwSheet,authErr,authFail,isIn,RISTO,soldOut,weatherCard,stOf,PEOPLE,save2,phoneSheet,needsPhone,SRC,getRV:()=>RV,editDraft,isFeat,salesOfDemo:null,EV,S,E,prep,relabel,render,rr,toast,sheet,closeSheet,copy,esc,ic,eur,pr,fmtD,ymd,tiers,TODAY,store,save,saveOrg,PROMO,PKG,CH,kpi,barsChart,lineChart,drawCharts,sub,header,nav,staffNav,orgHead,orgNav,pic,featCard,stfHead,attRow,qr,bars,now,pct,dayLbl,keepDraft,newDraft,shrink,shrinkBig,draftEvent,get LANG(){return LANG},catName,CATS,toMin,UP};
+window.CP_APP={gameData,LEVELS,BADGES,ORG_API,DQ,PUB,AUTH,authSheet,newPwSheet,authErr,authFail,isIn,RISTO,soldOut,weatherCard,stOf,PEOPLE,save2,phoneSheet,needsPhone,SRC,getRV:()=>RV,editDraft,isFeat,salesOfDemo:null,EV,S,E,prep,relabel,render,rr,toast,sheet,closeSheet,copy,esc,ic,eur,pr,fmtD,ymd,tiers,TODAY,store,save,saveOrg,PROMO,PKG,CH,kpi,barsChart,lineChart,drawCharts,sub,header,nav,staffNav,orgHead,orgNav,pic,featCard,stfHead,attRow,qr,bars,now,pct,dayLbl,keepDraft,newDraft,shrink,shrinkBig,draftEvent,get LANG(){return LANG},catName,CATS,toMin,UP};
 if(window.CP_CONFIG&&window.CP_CONFIG.supabaseUrl){import(new URL('backend.js',document.baseURI).href).then(m=>m.start(window.CP_APP)).catch(err=>{console.error(err);toast('Connessione al server non riuscita: modalità demo','error')})}
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.CP_CONFIG){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 $('#skip').addEventListener('click',ev=>{ev.preventDefault();const h=$('#app h1');if(h){h.tabIndex=-1;h.focus()}});

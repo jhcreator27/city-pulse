@@ -36,12 +36,12 @@ Gli **eventi gratuiti con prenotazione** e gli **accrediti** (guestlist, stampa,
 web/                       ← il sito (statico): va su Vercel, Netlify o Cloudflare Pages
   index.html               ← pagina dell'app: carica lo stile e i moduli in ordine
   css/app.css              ← tutto lo stile (colori City Pulse, chiaro/scuro, stampa PDF)
-  js/01-base.js …          ← l'app divisa in 18 moduli per area:
+  js/01-base.js …          ← l'app divisa in 19 moduli per area:
      01-base  02-stato  03-grafica  04-illustrazioni  05-luoghi-artisti-dati
      06-componenti  07-viste  08-staff  09-calendario-social  10-luoghi-artisti
      11-intro  12-organizzatori  13-strumenti-organizzatori  14-lingua  15-quotidiano (account, amici, admin, annulla/rinvia)
      16-pubblico (regalo, rivendita, lista d'attesa, cena, meteo)  17-accesso (registrazione e login)
-     18-app (router e azioni)
+     18-gioco (punti, livelli, medaglie)  19-app (router e azioni)
   backend.js               ← collegamento a Supabase/Stripe (si attiva con config.js)
   config.example.js        ← da copiare in config.js con le tue chiavi pubbliche
   sw.js, manifest.webmanifest, icons/   ← PWA installabile, offline, push
@@ -207,6 +207,16 @@ Dalla pagina vendite di ogni evento (Area organizzatori → Eventi → Vendite):
 - **Account e privacy**: *Cambia password* (chiede prima quella attuale) o *Imposta una password* per chi è entrato sempre con Google o Apple.
 - Gli errori sono spiegati in italiano: password sbagliata, email non ancora confermata, account già esistente, link scaduto, troppi tentativi.
 - Nella demo si entra con `marco.rossi@example.com` / `Palermo2026`, oppure si crea un account: il pulsante *Demo: apri il link ricevuto* simula il clic nell'email.
+
+## Il profilo come un gioco
+
+- **Punti**: ogni serata vissuta vale 100 punti, ogni biglietto in arrivo 25, ogni recensione 40, ogni amico 15, ogni evento o luogo salvato 10, ogni artista seguito 5, ogni medaglia 50.
+- **Livelli**: Turista → Curioso → Esploratore urbano → Habitué → Anima della città → Leggenda di Palermo. L'anello dorato intorno alla foto mostra quanto manca al prossimo livello; quando lo raggiungi parte la festa con i coriandoli.
+- **Medaglie** (13): Prima volta, Nottambulo, Giro dei quartieri, Melomane, Anima colta, Buongustaio, Brezza di Mondello, Sempre in giro, Critico, Collezionista, Compagnia giusta, Prima fila, Veterano. Le bloccate mostrano a che punto sei.
+- **Serie**: i mesi di fila con almeno un evento, con la fiammella.
+- **Prossimo traguardo**: il profilo suggerisce la medaglia più vicina da sbloccare. Dopo un acquisto la conferma mostra i punti guadagnati.
+- La pagina **Traguardi** (si apre toccando l'anello, i punti o le medaglie) riassume livelli, medaglie, come si guadagnano i punti e lo storico delle serate.
+- I punti si calcolano nell'app dai biglietti, dai salvati e dalle attività: servono per divertirsi, non valgono come premi. Se un giorno daranno vantaggi veri (sconti, accessi anticipati), vanno calcolati sul server.
 
 ## Uso quotidiano
 
