@@ -128,7 +128,7 @@ const A={
  gopen(el){const i=S.guests.findIndex(x=>x.code===el.dataset.c);S.guests.unshift(...S.guests.splice(i,1));location.hash='pass-ospite'},
  csv(){copy('ora,nome,tipologia,pax,codice,stato\n'+S.guests.map(g=>[g.at,g.n,g.type,g.pax,g.code,g.ok?'convalidato':'in attesa'].map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n'))}
 };
-Object.assign(A,AX,AP,AU);
+Object.assign(A,AX,AP,AU,AE);
 function keepForm(){const c=S.cart;if(!c)return;const v=id=>{const x=$('#'+id);return x?x.value:null};c.name=v('hn')??c.name;c.mail=v('he')??c.mail;c.tel=v('hp')??c.tel;c.age=v('h-age')??c.age;c.orig=v('h-orig')??c.orig}
 
 document.addEventListener('click',ev=>{if(ev.target.id==='scrim'){const f=!!$('#fapply');closeSheet();if(f)rr();return}const it=$('#intro');if(it&&it.dataset.auto&&it.contains(ev.target)){closeIntro();return}const el=ev.target.closest('[data-act]');if(!el)return;if(window.CPB?.enabled&&CPB.intercept(el.dataset.act,el,ev)){ev.preventDefault();return}const f=A[el.dataset.act];if(f){if(el.tagName==='A'&&el.getAttribute('href')?.startsWith('http'))return;ev.preventDefault();f(el,ev)}});

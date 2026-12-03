@@ -1,6 +1,6 @@
 // Service worker di City Pulse: app installabile, biglietti offline, notifiche push
-const VERSION = 'cp-v6';
-const SHELL = ['./', './index.html', './backend.js', './config.js', './manifest.webmanifest', './css/app.css', './js/01-base.js', './js/02-stato.js', './js/03-grafica.js', './js/04-illustrazioni.js', './js/05-luoghi-artisti-dati.js', './js/06-componenti.js', './js/07-viste.js', './js/08-staff.js', './js/09-calendario-social.js', './js/10-luoghi-artisti.js', './js/11-intro.js', './js/12-organizzatori.js', './js/13-strumenti-organizzatori.js', './js/14-lingua.js', './js/15-quotidiano.js', './js/16-pubblico.js', './js/17-accesso.js', './js/18-gioco.js', './js/19-app.js',
+const VERSION = 'cp-v7';
+const SHELL = ['./', './index.html', './backend.js', './config.js', './manifest.webmanifest', './css/app.css', './js/01-base.js', './js/02-stato.js', './js/03-grafica.js', './js/04-illustrazioni.js', './js/05-luoghi-artisti-dati.js', './js/06-componenti.js', './js/07-viste.js', './js/08-staff.js', './js/09-calendario-social.js', './js/10-luoghi-artisti.js', './js/11-intro.js', './js/12-organizzatori.js', './js/13-strumenti-organizzatori.js', './js/14-lingua.js', './js/15-quotidiano.js', './js/16-pubblico.js', './js/17-accesso.js', './js/18-gioco.js', './js/18-esplora.js', './js/19-app.js',
   './icons/icon-192.png', './icons/icon-512.png', './img/logo.jpg', './img/logo-sm.jpg'];
 
 self.addEventListener('install', e => {

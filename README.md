@@ -36,12 +36,12 @@ Gli **eventi gratuiti con prenotazione** e gli **accrediti** (guestlist, stampa,
 web/                       ← il sito (statico): va su Vercel, Netlify o Cloudflare Pages
   index.html               ← pagina dell'app: carica lo stile e i moduli in ordine
   css/app.css              ← tutto lo stile (colori City Pulse, chiaro/scuro, stampa PDF)
-  js/01-base.js …          ← l'app divisa in 19 moduli per area:
+  js/01-base.js …          ← l'app divisa in 20 moduli per area:
      01-base  02-stato  03-grafica  04-illustrazioni  05-luoghi-artisti-dati
      06-componenti  07-viste  08-staff  09-calendario-social  10-luoghi-artisti
      11-intro  12-organizzatori  13-strumenti-organizzatori  14-lingua  15-quotidiano (account, amici, admin, annulla/rinvia)
      16-pubblico (regalo, rivendita, lista d'attesa, cena, meteo)  17-accesso (registrazione e login)
-     18-gioco (punti, livelli, medaglie)  19-app (router e azioni)
+     18-gioco (punti, livelli, medaglie)  18-esplora (pagina Esplora)  19-app (router e azioni)
   backend.js               ← collegamento a Supabase/Stripe (si attiva con config.js)
   config.example.js        ← da copiare in config.js con le tue chiavi pubbliche
   sw.js, manifest.webmanifest, icons/   ← PWA installabile, offline, push
@@ -207,6 +207,16 @@ Dalla pagina vendite di ogni evento (Area organizzatori → Eventi → Vendite):
 - **Account e privacy**: *Cambia password* (chiede prima quella attuale) o *Imposta una password* per chi è entrato sempre con Google o Apple.
 - Gli errori sono spiegati in italiano: password sbagliata, email non ancora confermata, account già esistente, link scaduto, troppi tentativi.
 - Nella demo si entra con `marco.rossi@example.com` / `Palermo2026`, oppure si crea un account: il pulsante *Demo: apri il link ricevuto* simula il clic nell'email.
+
+## La pagina Esplora
+
+- **Copertina viva**: saluto per nome, quanti eventi ci sono stasera e quante persone ci vanno, con la linea del battito animata (il "pulse" del marchio). La ricerca è subito lì.
+- **In primo piano**: un carosello di grandi locandine scelte tra eventi in evidenza a pagamento, di tendenza e di stasera, con conto alla rovescia ("Tra 2 h 15 min", "In corso"), amici che ci vanno e prezzo.
+- **Categorie a cerchio**, come le storie: un anello rosso e oro segnala quelle con eventi stasera.
+- **Che serata vuoi?**: sei riquadri (Ballare, Ridere, Cultura, Mangiare, All'aperto, Gratis) che filtrano gli eventi con un tocco.
+- **Il tuo livello**: un promemoria del gioco con il prossimo traguardo.
+- **Stasera in città** come una linea del tempo per orario, **I tuoi amici ci vanno**, **In evidenza questa settimana**, **Ultimi posti** con la barra dei posti rimasti, **Quartieri** da toccare per vedere cosa c'è in zona.
+- Con una ricerca, un umore o un filtro attivo la pagina mostra un elenco unico dei risultati, con *Azzera*.
 
 ## Il profilo come un gioco
 
