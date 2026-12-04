@@ -13,3 +13,6 @@ Thumbs.db
 .idea/
 node_modules/
 *.log
+
+# Netlify (collegamento locale del progetto)
+.netlify/

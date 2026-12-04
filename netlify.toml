@@ -1,0 +1,17 @@
+# City Pulse su Netlify: il sito è nella cartella web, senza passaggi di build.
+# Collega la repository al progetto Netlify e ogni push su main va online da solo.
+[build]
+  publish = "web"
+  command = ""
+
+# Le pagine per Google (evento, luogo, artista, sitemap) arrivano dalla funzione seo di Supabase:
+# quando il progetto Supabase è pronto, togli il commento in web/_redirects e metti il tuo <PROJECT-REF>.
+
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+[[headers]]
+  for = "/css/*"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

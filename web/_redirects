@@ -1,5 +1,6 @@
-# Netlify / Cloudflare Pages: pagine pubbliche servite dalla funzione seo (sostituisci <PROJECT-REF>)
-/evento/*      https://<PROJECT-REF>.supabase.co/functions/v1/seo?path=/evento/:splat   200
-/luogo/*       https://<PROJECT-REF>.supabase.co/functions/v1/seo?path=/luogo/:splat    200
-/artista/*     https://<PROJECT-REF>.supabase.co/functions/v1/seo?path=/artista/:splat  200
-/sitemap.xml   https://<PROJECT-REF>.supabase.co/functions/v1/seo?path=/sitemap.xml     200
+# Netlify / Cloudflare Pages: pagine pubbliche servite dalla funzione seo di Supabase.
+# Attivale quando il progetto Supabase è online: togli il "#" e sostituisci <PROJECT-REF>.
+# /evento/*      https://<PROJECT-REF>.supabase.co/functions/v1/seo?path=/evento/:splat   200
+# /luogo/*       https://<PROJECT-REF>.supabase.co/functions/v1/seo?path=/luogo/:splat    200
+# /artista/*     https://<PROJECT-REF>.supabase.co/functions/v1/seo?path=/artista/:splat  200
+# /sitemap.xml   https://<PROJECT-REF>.supabase.co/functions/v1/seo?path=/sitemap.xml     200

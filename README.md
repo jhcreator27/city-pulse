@@ -238,6 +238,15 @@ Dalla pagina vendite di ogni evento (Area organizzatori → Eventi → Vendite):
 - La pagina **Traguardi** (si apre toccando l'anello, i punti o le medaglie) riassume livelli, medaglie, come si guadagnano i punti e lo storico delle serate.
 - I punti si calcolano nell'app dai biglietti, dai salvati e dalle attività: servono per divertirsi, non valgono come premi. Se un giorno daranno vantaggi veri (sconti, accessi anticipati), vanno calcolati sul server.
 
+## Netlify
+
+Il progetto Netlify **city-pulse-palermo** (https://city-pulse-palermo.netlify.app) è già creato. Per metterlo online e aggiornarlo da solo:
+1. Netlify → *city-pulse-palermo* → **Project configuration → Build & deploy → Continuous deployment → Link repository**.
+2. Scegli **GitHub** e la repository **jhcreator27/city-pulse** (ramo `main`).
+3. Le impostazioni le legge da `netlify.toml`: cartella `web`, nessun comando di build. Premi **Deploy**.
+
+Da quel momento ogni modifica salvata su GitHub va online in automatico. Senza `web/config.js` il sito parte in modalità demo; per i dati veri aggiungi `config.js` con le chiavi pubbliche di Supabase e Stripe (vedi passo 6) e attiva le righe in `web/_redirects`.
+
 ## Uso quotidiano
 
 - **Email di conferma con QR.** Dopo il pagamento (o la prenotazione gratuita) parte un'email con un QR per ogni ingresso, sia dentro il messaggio sia come immagine allegata. Arriva in aggiunta alla ricevuta di Stripe. Un registro (`email_log`) evita i doppioni e tiene traccia degli errori.
